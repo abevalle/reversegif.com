@@ -119,6 +119,12 @@ export default function DownloadPage() {
       <Header />
 
       <main className="flex-grow container mx-auto px-4 py-6 md:py-10">
+        {/* Processing ends with a full page load, so the outcome is announced here */}
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {status === 'ready' && record ? `Your download is ready: ${record.name}` : ''}
+          {status === 'missing' ? 'Download not found.' : ''}
+        </div>
+
         {/* Mobile top square ad — only mounted on mobile so it's never hidden */}
         {isDesktop === false && (
           <div className="mb-4 mx-auto max-w-[336px]">

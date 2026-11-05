@@ -139,7 +139,7 @@ typeof SharedArrayBuffer     // "function"
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `SharedArrayBuffer is not defined` / alert "open this page in a new tab" | Page not cross-origin isolated — reached via SPA nav, or path missing from `needsFFmpeg` | Add path to `needsFFmpeg`; ensure full load / the reload guard runs |
+| `SharedArrayBuffer is not defined` / error "open this page in a new tab" | Page not cross-origin isolated — reached via SPA nav, or path missing from `needsFFmpeg` | Add path to `needsFFmpeg`; ensure full load / the reload guard runs |
 | Works only after a manual refresh | SPA navigation into the tool page from a non-isolated page; `crossOriginIsolated` stayed false | Reload guard handles it; or link in via full navigation |
 | Firefox: "security configuration doesn't match the previous page" | COOP mismatch on a full navigation | Keep `COOP: same-origin` on every page (already done in middleware) |
 | External resource fails to load during processing under COEP | `require-corp` blocks cross-origin resources lacking CORP | Use `COEP: credentialless` (already done) or self-host the resource |

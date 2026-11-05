@@ -4,7 +4,7 @@ import Document, { Html, Head, Main, NextScript } from 'next/document';
 class MyDocument extends Document {
   render() {
     return (
-      <Html suppressHydrationWarning>
+      <Html lang="en" suppressHydrationWarning>
         <Head>
           {/* Google Tag Manager */}
           <script

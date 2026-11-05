@@ -128,13 +128,17 @@ const MediaPreview = ({ file, className, onClick }) => {
 const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, videoOnly = false, gifToMp4Mode = false, videoToPngMode = false, videoToJpgMode = false }) => {
     const [files, setFiles] = useState(null);
     const inputRef = useRef();
+    const selectButtonRef = useRef(null);
+    const processButtonRef = useRef(null);
+    const hadFiles = useRef(false);
     const [ready, setReady] = useState(true); // Dropzone is ready to accept files immediately
     const [reversed, setReversed] = useState(null);
     const [reversedFile, setReversedFile] = useState(null);
     const [reversedName, setReversedName] = useState('');
     const [reversedSize, setReversedSize] = useState(0);
     const [extractedFrames, setExtractedFrames] = useState([]);
-    const [tooManyFiles, setTooManyFiles] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
+    const [announcement, setAnnouncement] = useState('');
     const [loading, setLoading] = useState(false);
     const [showWatermark, setShowWatermark] = useState(true);
     const [convertToGif, setConvertToGif] = useState(defaultConvertToGif);
@@ -156,7 +160,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
     // sends for tool pages. If the user reached this page via a client-side
     // navigation from a non-isolated page (e.g. /download, /blog, a hard-
     // refreshed download page), window.crossOriginIsolated is still false and
-    // processing would fail with the "open in a new tab" alert. A full document
+    // processing would fail with the "open in a new tab" error. A full document
     // load re-applies the headers, so reload once to recover. The sessionStorage
     // guard prevents an infinite loop if the headers are genuinely missing.
     useEffect(() => {
@@ -170,6 +174,48 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
             sessionStorage.removeItem('coi-reload');
         }
     }, []);
+
+    // Choosing a file (or starting over) swaps out the view holding the focused
+    // button, which would drop keyboard focus back to the top of the page.
+    useEffect(() => {
+        if (files) {
+            processButtonRef.current?.focus();
+        } else if (hadFiles.current) {
+            selectButtonRef.current?.focus();
+        }
+        hadFiles.current = Boolean(files);
+    }, [files]);
+
+    // Screen readers only announce a change to the live region's text, so a
+    // repeated message (e.g. the same error twice) needs to differ invisibly.
+    const announce = (message) => {
+        setAnnouncement((current) => (current === message ? `${message}\u00A0` : message));
+    };
+
+    const showError = (message) => {
+        setErrorMessage(message);
+        announce(`Error: ${message}`);
+    };
+
+    const processingLabel = gifToMp4Mode
+        ? 'Converting to MP4...'
+        : videoToPngMode
+        ? 'Extracting all PNG frames...'
+        : videoToJpgMode
+        ? 'Extracting all JPG frames...'
+        : videoOnly
+        ? (shouldReverse ? 'Converting & Reversing...' : 'Converting to GIF...')
+        : 'Reversing GIF...';
+
+    const processButtonLabel = gifToMp4Mode
+        ? 'Convert to MP4'
+        : videoToPngMode
+        ? 'Extract All PNG Frames'
+        : videoToJpgMode
+        ? 'Extract All JPG Frames'
+        : videoOnly
+        ? (shouldReverse ? 'Convert & Reverse' : 'Convert to GIF')
+        : 'Reverse GIF';
 
     // Lazy load FFmpeg only when user interacts with the tool
     const loadFFmpeg = async () => {
@@ -192,8 +238,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
             setFfmpegLoading(false);
             // If FFmpeg fails to load due to COEP/COOP, show a message
             if (error.message && error.message.includes('SharedArrayBuffer')) {
-                alert('To use this feature, please open this page in a new tab or window. This is required for video processing security.');
-                return;
+                throw new Error('To use this feature, please open this page in a new tab or window. This is required for video processing security.', { cause: 'isolation' });
             }
             throw error;
         }
@@ -245,6 +290,8 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
         setReversedName('');
         setReversedSize(0);
         setExtractedFrames([]);
+        setErrorMessage('');
+        announce('File removed.');
         gaEvent('files-delete', 'Files Deleted');
     };
 
@@ -268,29 +315,31 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
             
             // If videoOnly is true, only accept video files
             if (videoOnly && !fileType.startsWith('video/')) {
-                alert('Please upload only video files.');
+                showError('Please upload only video files.');
                 return;
             }
             
             // If gifToMp4Mode is true, only accept GIF files
             if (gifToMp4Mode && fileType !== 'image/gif') {
-                alert('Please upload only GIF files.');
+                showError('Please upload only GIF files.');
                 return;
             }
             
             // If videoToPngMode or videoToJpgMode is true, only accept video files
             if ((videoToPngMode || videoToJpgMode) && !fileType.startsWith('video/')) {
-                alert('Please upload only video files.');
+                showError('Please upload only video files.');
                 return;
             }
             
             
             if (!isValidType) {
-                alert('Please upload only GIF, WebP, or MP4 files.');
+                showError('Please upload only GIF, WebP, or MP4 files.');
                 return;
             }
 
             gaEvent('file-upload', 'File Uploaded via Drag and Drop');
+            setErrorMessage('');
+            announce(`Selected ${file.name}.`);
             setFiles(file);
             // Set convertToGif based on file type and forceConvertToGif prop
             setConvertToGif(forceConvertToGif || !file.type.includes('gif'));
@@ -301,18 +350,36 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                 setShowSizeWarning(false);
             }
         } else {
-            setTooManyFiles(true);
+            showError('Please upload one file at a time.');
             gaEvent('file-upload-error', 'Too Many Files Uploaded');
             console.log('too many files');
+        }
+    };
+
+    const handleProcess = async () => {
+        // The button stays focusable while busy (see aria-disabled below)
+        if (loading || ffmpegLoading) return;
+
+        setErrorMessage('');
+        try {
+            await reverseGif();
+        } catch (error) {
+            console.error('Processing failed:', error);
+            setLoading(false);
+            showError(error.cause === 'isolation'
+                ? error.message
+                : 'Something went wrong while processing your file. Please try again or use a different file.');
         }
     };
 
     const reverseGif = async () => {
         // Ensure FFmpeg is loaded before processing
         if (!ffmpegLoaded) {
+            announce('Loading the processing tool. This can take a moment.');
             await loadFFmpeg();
         }
         setLoading(true);
+        announce(processingLabel);
         
         // Update event tracking
         let actionType = "Gif-Reverse";
@@ -375,6 +442,16 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
         // Skip the -vf parameter if filterCommand is empty
         const filterArgs = filterCommand ? ['-vf', filterCommand] : [];
         
+        // Report progress in 25% steps: every update would flood a screen reader.
+        let lastAnnouncedStep = 0;
+        ffmpeg.setProgress(({ ratio }) => {
+            const step = Math.floor(ratio * 4) * 25;
+            if (step > lastAnnouncedStep && step < 100) {
+                lastAnnouncedStep = step;
+                announce(`${step} percent complete.`);
+            }
+        });
+
         await ffmpeg.run('-i', inputFileName, ...filterArgs, ...outputFormat, outputFileName);
         
         let mimeType = '';
@@ -500,6 +577,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
             // The blob lives in IndexedDB now; release the in-memory object URL.
             URL.revokeObjectURL(url);
             gaEvent('download-redirect', actionType + ' Cached');
+            announce('Finished. Opening your download.');
             window.location.assign(`/download?id=${encodeURIComponent(id)}`);
             return;
         } catch (e) {
@@ -508,11 +586,21 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
             setReversed(url);
             setReversedName(finalFileName);
             setLoading(false);
+            announce(`Finished. ${finalFileName} is ready to download.`);
         }
     };
 
     return ready ? (
         <div className="bg-white dark:bg-gray-800 rounded-none md:rounded-xl shadow-lg">
+            {/* Always mounted: a live region only announces changes made after it exists */}
+            <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                {announcement}
+            </div>
+            {errorMessage && (
+                <p className="px-4 pt-4 md:px-6 text-center text-sm md:text-base text-red-700 dark:text-red-300">
+                    {errorMessage}
+                </p>
+            )}
             <ImagePreviewModal 
                 isOpen={previewModal.isOpen}
                 onClose={() => setPreviewModal({ isOpen: false, imageUrl: '', altText: '', mediaFile: null })}
@@ -535,23 +623,25 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                             // This prevents COEP header conflicts and allows ads to work properly
                             // If videoOnly is true, only accept video files
                             if (videoOnly && !file.type.startsWith('video/')) {
-                                alert('Please upload only video files.');
+                                showError('Please upload only video files.');
                                 return;
                             }
                             
                             // If gifToMp4Mode is true, only accept GIF files
                             if (gifToMp4Mode && file.type !== 'image/gif') {
-                                alert('Please upload only GIF files.');
+                                showError('Please upload only GIF files.');
                                 return;
                             }
                             
                             // If videoToPngMode or videoToJpgMode is true, only accept video files
                             if ((videoToPngMode || videoToJpgMode) && !file.type.startsWith('video/')) {
-                                alert('Please upload only video files.');
+                                showError('Please upload only video files.');
                                 return;
                             }
                             
                             
+                            setErrorMessage('');
+                            announce(`Selected ${file.name}.`);
                             setFiles(file);
                             gaEvent('file-upload', 'File Uploaded via Click');
                             // Set convertToGif based on file type and forceConvertToGif prop
@@ -568,20 +658,15 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                         <svg className="w-10 h-10 md:w-12 md:h-12 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                         </svg>
-                        <h1 className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        <h2 className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                             {gifToMp4Mode ? 'Drop your GIF here' : 
                              (videoOnly || videoToPngMode || videoToJpgMode) ? 'Drop your Video here' : 
                              'Drop your GIF here'}
-                        </h1>
+                        </h2>
                         <p className="text-gray-500 dark:text-gray-400">or</p>
-                        <button className="w-full md:w-auto px-6 py-4 md:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 touch-target-size">
+                        <button ref={selectButtonRef} type="button" className="w-full md:w-auto px-6 py-4 md:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 touch-target-size">
                             Select a File
                         </button>
-                        {tooManyFiles && (
-                            <p className="mt-4 text-red-500 dark:text-red-400 text-sm md:text-base">
-                                Please upload one file at a time
-                            </p>
-                        )}
                     </div>
                 </div>
             ) : (
@@ -599,7 +684,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                 })}
                             />
                             <div className="flex-1 min-w-0">
-                                <h3 className="text-base md:text-lg font-medium text-gray-900 dark:text-gray-100 truncate">{files.name}</h3>
+                                <h2 className="text-base md:text-lg font-medium text-gray-900 dark:text-gray-100 truncate">{files.name}</h2>
                                 <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">{(files.size / 1024 / 1024).toFixed(2)} MB</p>
                             </div>
                         </div>
@@ -621,7 +706,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                     />
                                 )}
                                 <div className="flex-1 min-w-0">
-                                    <h3 className="text-base md:text-lg font-medium text-gray-900 dark:text-gray-100 truncate">{reversedName}</h3>
+                                    <h2 className="text-base md:text-lg font-medium text-gray-900 dark:text-gray-100 truncate">{reversedName}</h2>
                                     <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">{reversedSize} MB</p>
                                     {extractedFrames.length > 0 && (
                                         <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">
@@ -645,9 +730,9 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
 
                     {extractedFrames.length > 0 && (
                         <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 md:p-4">
-                            <h4 className="text-base md:text-lg font-medium text-gray-900 dark:text-gray-100 mb-3">
+                            <h3 className="text-base md:text-lg font-medium text-gray-900 dark:text-gray-100 mb-3">
                                 Extracted Frames Preview
-                            </h4>
+                            </h3>
                             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 md:gap-3 max-h-48 md:max-h-64 overflow-y-auto">
                                 {extractedFrames.map((frame, index) => (
                                     <div key={index} className="relative group">
@@ -697,15 +782,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                         <div className="flex items-center justify-center py-4">
                             <div className="animate-spin rounded-full h-6 w-6 md:h-8 md:w-8 border-b-2 border-blue-600 dark:border-blue-400"></div>
                             <span className="ml-3 text-sm md:text-base text-gray-600 dark:text-gray-400">
-                                {gifToMp4Mode
-                                    ? 'Converting to MP4...'
-                                    : videoToPngMode
-                                    ? 'Extracting all PNG frames...'
-                                    : videoToJpgMode
-                                    ? 'Extracting all JPG frames...'
-                                    : videoOnly 
-                                    ? (shouldReverse ? 'Converting & Reversing...' : 'Converting to GIF...') 
-                                    : 'Reversing GIF...'}
+                                {processingLabel}
                             </span>
                         </div>
                     )}
@@ -713,8 +790,10 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                     <div className="flex flex-col space-y-4">
                         <div className="flex flex-col md:flex-row justify-center space-y-3 md:space-y-0 md:space-x-4">
                             <button 
-                                onClick={reverseGif}
-                                disabled={loading || ffmpegLoading}
+                                ref={processButtonRef}
+                                type="button"
+                                onClick={handleProcess}
+                                aria-disabled={loading || ffmpegLoading}
                                 className={`w-full md:w-auto px-6 py-4 md:py-3 ${
                                     loading || ffmpegLoading 
                                         ? 'bg-gray-400 cursor-not-allowed' 
@@ -725,15 +804,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                     ? 'Initializing Tool...'
                                     : loading
                                     ? 'Processing...'
-                                    : gifToMp4Mode
-                                    ? 'Convert to MP4'
-                                    : videoToPngMode
-                                    ? 'Extract All PNG Frames'
-                                    : videoToJpgMode
-                                    ? 'Extract All JPG Frames'
-                                    : videoOnly 
-                                    ? (shouldReverse ? 'Convert & Reverse' : 'Convert to GIF') 
-                                    : 'Reverse GIF'}
+                                    : processButtonLabel}
                             </button>
                             <button 
                                 onClick={deleteFiles}
@@ -747,11 +818,11 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                 <div className="relative">
                                     <input
                                         type="checkbox"
-                                        className="sr-only"
+                                        className="sr-only peer"
                                         checked={showWatermark}
                                         onChange={(e) => setShowWatermark(e.target.checked)}
                                     />
-                                    <div className={`block w-14 h-8 rounded-full transition-colors duration-200 ease-in-out ${showWatermark ? 'bg-blue-600' : 'bg-gray-400'}`}>
+                                    <div className={`block w-14 h-8 rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 dark:peer-focus-visible:outline-blue-400 ${showWatermark ? 'bg-blue-600' : 'bg-gray-400'}`}>
                                         <div className={`dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform duration-200 ease-in-out ${showWatermark ? 'transform translate-x-6' : ''}`}></div>
                                     </div>
                                 </div>
@@ -762,11 +833,11 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                     <div className="relative">
                                         <input
                                             type="checkbox"
-                                            className="sr-only"
+                                            className="sr-only peer"
                                             checked={convertToGif}
                                             onChange={(e) => setConvertToGif(e.target.checked)}
                                         />
-                                        <div className={`block w-14 h-8 rounded-full transition-colors duration-200 ease-in-out ${convertToGif ? 'bg-blue-600' : 'bg-gray-400'}`}>
+                                        <div className={`block w-14 h-8 rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 dark:peer-focus-visible:outline-blue-400 ${convertToGif ? 'bg-blue-600' : 'bg-gray-400'}`}>
                                             <div className={`dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform duration-200 ease-in-out ${convertToGif ? 'transform translate-x-6' : ''}`}></div>
                                         </div>
                                     </div>
@@ -778,11 +849,11 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                     <div className="relative">
                                         <input
                                             type="checkbox"
-                                            className="sr-only"
+                                            className="sr-only peer"
                                             checked={shouldReverse}
                                             onChange={(e) => setShouldReverse(e.target.checked)}
                                         />
-                                        <div className={`block w-14 h-8 rounded-full transition-colors duration-200 ease-in-out ${shouldReverse ? 'bg-blue-600' : 'bg-gray-400'}`}>
+                                        <div className={`block w-14 h-8 rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 dark:peer-focus-visible:outline-blue-400 ${shouldReverse ? 'bg-blue-600' : 'bg-gray-400'}`}>
                                             <div className={`dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform duration-200 ease-in-out ${shouldReverse ? 'transform translate-x-6' : ''}`}></div>
                                         </div>
                                     </div>

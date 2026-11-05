@@ -47,3 +47,14 @@
   }
 }
 
+
+/* Gradient text is background-clipped onto transparent glyphs. Forced-colors
+   mode (e.g. Windows High Contrast) can leave those glyphs unreadable, so fall
+   back to the system text colour. */
+@media (forced-colors: active) {
+  .bg-clip-text {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+}

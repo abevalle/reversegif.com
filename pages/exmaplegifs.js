@@ -4,19 +4,48 @@ import CompactBlogCard from '../components/CompactBlogCard';
 import Link from 'next/link';
 
 // Move the GIF selection logic outside the component to prevent re-initialization
+// `still` is the GIF's real first frame, self-hosted so nothing animates (or is
+// fetched from Giphy) until the user asks for it. To add an example, generate
+// its still into /public/examples/ and write a label describing the animation.
 const allGifs = [
-  'https://media.giphy.com/media/5GoVLqeAOo6PK/giphy.gif',
-  'https://media.giphy.com/media/11sBLVxNs7v6WA/giphy.gif',
-  'https://media.giphy.com/media/3o7TKMt1VVNkHV2PaE/giphy.gif',
-  'https://media.giphy.com/media/l0HlUOry8A07NfL5q/giphy.gif',
-  'https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif',
-  'https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif',
-  'https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif',
-  'https://media.giphy.com/media/l0HlNQ03J5JxX6lva/giphy.gif',
+  { id: '11sBLVxNs7v6WA', label: 'Minions cheering' },
+  { id: '3o7TKMt1VVNkHV2PaE', label: 'cartoon bear waving' },
+  { id: '13CoXDiaCcCoyk', label: 'cat crouching, then a man in a red shirt' },
+  { id: '26ufdipQqU2lhNA4g', label: 'man in glasses dissolving into stars' },
+  { id: 'l0HlNQ03J5JxX6lva', label: 'dolphins swimming' },
 ];
 
 // Use a deterministic selection to prevent hydration mismatch
 const selectedGifs = allGifs.slice(0, 4);
+
+// Static until the user presses it, so it can't move on its own (WCAG 2.2.2).
+// Playing is always an explicit choice, which also honours prefers-reduced-motion.
+const ExampleGifThumbnail = ({ gif }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={() => setIsPlaying(!isPlaying)}
+      className="relative block w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
+    >
+      <span className="sr-only">{isPlaying ? 'Pause' : 'Play'}</span>
+      <img
+        src={isPlaying ? `https://media.giphy.com/media/${gif.id}/giphy.gif` : `/examples/${gif.id}.webp`}
+        alt={`Example: ${gif.label}`}
+        width={64}
+        height={64}
+        className="w-full h-full object-cover rounded-lg"
+        loading="lazy"
+      />
+      <span className="absolute bottom-1 right-1 flex items-center justify-center w-5 h-5 rounded-full bg-black/75 text-white">
+        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d={isPlaying ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z'} />
+        </svg>
+      </span>
+    </button>
+  );
+};
 
 const ExampleGifs = ({ hideExamples = false }) => {
   const [blogPosts, setBlogPosts] = useState([]);
@@ -65,15 +94,8 @@ const ExampleGifs = ({ hideExamples = false }) => {
             <p className="text-lg text-gray-900 dark:text-gray-100">Try one of these:</p>
           </div>
           <div className="flex space-x-4">
-            {displayGifs.map((gif, index) => (
-              <div key={index} className="w-16 h-16 relative rounded-lg overflow-hidden">
-                <img
-                  src={gif}
-                  alt={`Example GIF ${index + 1}`}
-                  className="w-full h-full object-cover rounded-lg"
-                  loading="lazy"
-                />
-              </div>
+            {displayGifs.map((gif) => (
+              <ExampleGifThumbnail key={gif.id} gif={gif} />
             ))}
           </div>
         </div>

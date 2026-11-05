@@ -62,32 +62,27 @@ export default function VideoToGif() {
       </Head>
       <Header />
       <main className="flex-grow container mx-auto px-4 py-6 md:p-4">
-        {/* Mobile-only heading section */}
-        <div className="block md:hidden text-center mb-6">
-          <div className="relative">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-3 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent leading-tight">
+        <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr] gap-x-8 gap-y-4 md:gap-y-6 items-start">
+          {/* Single heading: first in the DOM on every viewport, top of the left column on desktop */}
+          <div className="text-center md:text-left md:col-start-1 md:row-start-1">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent leading-tight">
               Convert Videos to GIFs
             </h1>
+            <p className="text-lg sm:text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-2 md:mb-0">
+              Transform videos into shareable GIFs - 100% Free & Private
+            </p>
           </div>
-          <h2 className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-4">
-            Transform videos into shareable GIFs - 100% Free & Private
-          </h2>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-start">
-          {/* Desktop left column */}
-          <div className="space-y-4 md:space-y-6 order-2 md:order-1">
-            <div className="hidden md:block text-center md:text-left px-2 md:px-0">
-              <div className="relative">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent leading-tight">
-                  Convert Videos to GIFs
-                </h1>
-              </div>
-              <h2 className="text-lg sm:text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4 md:mb-6">
-                Transform videos into shareable GIFs - 100% Free & Private
-              </h2>
+          {/* Mobile-optimized dropzone */}
+          <div id="dropzone" className="md:col-start-2 md:row-start-1 md:row-span-2 md:sticky md:top-4 -mx-4 md:mx-0 rounded-none md:rounded-xl overflow-hidden shadow-lg">
+            <VideoDropZone />
+            
+            <div className="mt-4 md:mt-6 px-4 md:px-0">
+              <ExampleGifs hideExamples={true} />
             </div>
+          </div>
 
+          {/* Left column on desktop, below the tool on mobile */}
+          <div className="space-y-4 md:space-y-6 md:col-start-1 md:row-start-2">
             {/* Tool explanation */}
             <div className="bg-white dark:bg-gray-800 rounded-xl p-4 md:p-6 shadow-lg">
               <h3 className="text-lg md:text-xl font-semibold mb-3 md:mb-4">How Video to GIF Conversion Works</h3>
@@ -125,7 +120,7 @@ export default function VideoToGif() {
                 <div className="space-y-2 md:space-y-3">
                   <a href="/" 
                      className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                    <span className="text-2xl md:text-xl mr-3">🔄</span>
+                    <span aria-hidden="true" className="text-2xl md:text-xl mr-3">🔄</span>
                     <div>
                       <h4 className="font-medium text-base md:text-lg">Reverse GIFs</h4>
                       <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Create reverse playback of any GIF</p>
@@ -133,7 +128,7 @@ export default function VideoToGif() {
                   </a>
                   <a href="/gif-to-mp4" 
                      className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                    <span className="text-2xl md:text-xl mr-3">🎥</span>
+                    <span aria-hidden="true" className="text-2xl md:text-xl mr-3">🎥</span>
                     <div>
                       <h4 className="font-medium text-base md:text-lg">GIF to MP4</h4>
                       <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Convert GIFs to MP4 videos</p>
@@ -141,7 +136,7 @@ export default function VideoToGif() {
                   </a>
                   <a href="/video-to-png" 
                      className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                    <span className="text-2xl md:text-xl mr-3">🖼️</span>
+                    <span aria-hidden="true" className="text-2xl md:text-xl mr-3">🖼️</span>
                     <div>
                       <h4 className="font-medium text-base md:text-lg">Video to PNG</h4>
                       <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Extract all PNG frames</p>
@@ -149,7 +144,7 @@ export default function VideoToGif() {
                   </a>
                   <a href="/video-to-jpg" 
                      className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                    <span className="text-2xl md:text-xl mr-3">📷</span>
+                    <span aria-hidden="true" className="text-2xl md:text-xl mr-3">📷</span>
                     <div>
                       <h4 className="font-medium text-base md:text-lg">Video to JPG</h4>
                       <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Extract all JPG frames</p>
@@ -157,15 +152,6 @@ export default function VideoToGif() {
                   </a>
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* Mobile-optimized dropzone */}
-          <div id="dropzone" className="order-1 md:order-2 md:sticky md:top-4 -mx-4 md:mx-0 rounded-none md:rounded-xl overflow-hidden shadow-lg">
-            <VideoDropZone />
-            
-            <div className="mt-4 md:mt-6 px-4 md:px-0">
-              <ExampleGifs hideExamples={true} />
             </div>
           </div>
         </div>

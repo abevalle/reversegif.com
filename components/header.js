@@ -33,6 +33,8 @@ export default function Header() {
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {isMenuOpen ? (
@@ -50,7 +52,7 @@ export default function Header() {
         </div>
 
         {/* Mobile navigation */}
-        <div className={`md:hidden ${isMenuOpen ? 'block' : 'hidden'} pt-4`}>
+        <div id="mobile-navigation" className={`md:hidden ${isMenuOpen ? 'block' : 'hidden'} pt-4`}>
           <div className="flex flex-col space-y-3">
             <NavLinks isActivePath={isActivePath} mobile />
           </div>
