@@ -80,7 +80,7 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
         <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
+        <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-12 text-center">
           <p className="text-xl">Loading post...</p>
         </main>
         <Footer />
@@ -93,7 +93,7 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
         <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
+        <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-12 text-center">
           <h1 className="text-3xl font-bold mb-4">Error</h1>
           <p className="text-xl text-red-500">{error}</p>
           {apiResponse && (
@@ -121,7 +121,7 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
         <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
+        <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-12 text-center">
           <h1 className="text-3xl font-bold mb-4">Post Not Found</h1>
           <p className="mb-8">The blog post you're looking for doesn't exist or has been removed.</p>
           <Link 
@@ -144,7 +144,7 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
         <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
+        <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-12 text-center">
           <h1 className="text-3xl font-bold mb-4">Invalid Post Data</h1>
           <p className="mb-8">The post data is incomplete or in an unexpected format.</p>
           <div className="mb-4 p-4 bg-gray-100 dark:bg-gray-800 rounded overflow-auto max-h-64 text-left">
@@ -535,7 +535,7 @@ export default function BlogPost() {
 
       <Header />
 
-      <main className="flex-grow">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow">
         {/* Hero section with cover image */}
         <div className="relative w-full h-64 md:h-96">
           <Image

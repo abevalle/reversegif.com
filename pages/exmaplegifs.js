@@ -90,8 +90,8 @@ const ExampleGifs = ({ hideExamples = false }) => {
       {!hideExamples && (
         <div className="flex flex-col md:flex-row justify-center items-center space-x-0 md:space-x-4">
           <div className="mb-4 md:mb-0">
-            <p className="text-lg text-gray-900 dark:text-gray-100">No GIF?</p>
-            <p className="text-lg text-gray-900 dark:text-gray-100">Try one of these:</p>
+            <p className="text-lg text-gray-900 dark:text-gray-100">No GIF handy?</p>
+            <p className="text-lg text-gray-900 dark:text-gray-100">Play some examples:</p>
           </div>
           <div className="flex space-x-4">
             {displayGifs.map((gif) => (
@@ -101,7 +101,7 @@ const ExampleGifs = ({ hideExamples = false }) => {
         </div>
       )}
       <p className="text-sm text-gray-700 dark:text-gray-300 mt-4">
-        By uploading a GIF you agree to our <a href="/terms" className="text-blue-500">Terms of Service</a>. To learn more about how reversegif handles your personal data, check our <a href="/privacy" className="text-blue-500">Privacy Policy</a>.
+        By uploading a GIF you agree to our <a href="/terms" className="text-blue-700 dark:text-blue-400 underline">Terms of Service</a>. To learn more about how reversegif handles your personal data, check our <a href="/privacy" className="text-blue-700 dark:text-blue-400 underline">Privacy Policy</a>.
       </p>
 
       {/* Blog Posts Section */}

@@ -26,7 +26,7 @@ const Terms = () => {
         <meta name="twitter:site" content="@yourtwitterhandle" />
       </Head>
       <Header />
-      <main className="flex-grow container mx-auto p-4">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto p-4">
         <h1 className="text-3xl font-bold mb-4 text-center">Terms of Service</h1>
         <div className="w-full md:w-2/3 lg:w-1/2 bg-gray dark:bg-gray-800 p-8 rounded-lg shadow-md text-gray-900 dark:text-gray-100 mx-auto">
           <h2 className="text-2xl font-semibold mb-4">Last Updated: May 31 2024</h2>
@@ -52,7 +52,7 @@ const Terms = () => {
           <h3 className="text-xl font-semibold mb-2">10. Governing Law</h3>
           <p className="mb-4">This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which reversegif.com operates, without regard to its conflict of law principles.</p>
           <h3 className="text-xl font-semibold mb-2">11. Contact Information</h3>
-          <p>If you have any questions or concerns about these Terms of Service, please contact us at <a href="mailto:hello@reversegif.com" className="text-blue-500">hello@reversegif.com</a>.</p>
+          <p>If you have any questions or concerns about these Terms of Service, please contact us at <a href="mailto:hello@reversegif.com" className="text-blue-700 dark:text-blue-400 underline">hello@reversegif.com</a>.</p>
         </div>
       </main>
       <Footer />

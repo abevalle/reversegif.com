@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Header from '../components/header.js';
@@ -36,15 +36,59 @@ function formatSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
-const Preview = ({ url, mimeType, frameCount }) => {
-  if (mimeType && mimeType.startsWith('image/')) {
-    return (
+// An animated result would otherwise loop forever (WCAG 2.2.2). Pausing swaps
+// in a canvas snapshot; it starts paused for prefers-reduced-motion users.
+const AnimatedImagePreview = ({ url }) => {
+  const imgRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setIsPlaying(false);
+  }, []);
+
+  const drawStill = () => {
+    const img = imgRef.current;
+    const canvas = canvasRef.current;
+    if (!img || !canvas || !img.complete || !img.naturalWidth) return;
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext('2d').drawImage(img, 0, 0);
+  };
+
+  useEffect(() => {
+    if (!isPlaying) drawStill();
+  }, [isPlaying, url]);
+
+  return (
+    <div className="flex flex-col items-center gap-3">
       <img
+        ref={imgRef}
         src={url}
         alt="Your processed file"
-        className="max-h-80 w-auto mx-auto rounded-lg shadow"
+        onLoad={() => { if (!isPlaying) drawStill(); }}
+        className={`max-h-80 w-auto mx-auto rounded-lg shadow ${isPlaying ? '' : 'hidden'}`}
       />
-    );
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Your processed file (paused)"
+        className={`max-h-80 max-w-full w-auto mx-auto rounded-lg shadow ${isPlaying ? 'hidden' : ''}`}
+      />
+      <button
+        type="button"
+        onClick={() => setIsPlaying(!isPlaying)}
+        className="px-4 py-2 text-sm font-medium rounded-lg bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-500"
+      >
+        {isPlaying ? 'Pause animation' : 'Play animation'}
+      </button>
+    </div>
+  );
+};
+
+const Preview = ({ url, mimeType, frameCount }) => {
+  if (mimeType && mimeType.startsWith('image/')) {
+    return <AnimatedImagePreview url={url} />;
   }
   if (mimeType && mimeType.startsWith('video/')) {
     return (
@@ -52,7 +96,6 @@ const Preview = ({ url, mimeType, frameCount }) => {
         src={url}
         className="max-h-80 w-auto mx-auto rounded-lg shadow"
         controls
-        autoPlay
         loop
         muted
       />
@@ -118,7 +161,7 @@ export default function DownloadPage() {
       </Head>
       <Header />
 
-      <main className="flex-grow container mx-auto px-4 py-6 md:py-10">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-6 md:py-10">
         {/* Processing ends with a full page load, so the outcome is announced here */}
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {status === 'ready' && record ? `Your download is ready: ${record.name}` : ''}
@@ -135,7 +178,7 @@ export default function DownloadPage() {
         <div className="lg:grid lg:grid-cols-[160px_minmax(0,1fr)_160px] lg:gap-6 lg:items-start">
           {/* Desktop left sidebar ad */}
           {isDesktop === true && (
-            <aside className="flex justify-center lg:sticky lg:top-4">
+            <aside aria-label="Advertisement, left" className="flex justify-center lg:sticky lg:top-4">
               <AdUnit slot={SIDEBAR_AD_SLOT} style={{ minHeight: '600px' }} />
             </aside>
           )}
@@ -222,7 +265,7 @@ export default function DownloadPage() {
 
           {/* Desktop right sidebar ad */}
           {isDesktop === true && (
-            <aside className="flex justify-center lg:sticky lg:top-4">
+            <aside aria-label="Advertisement, right" className="flex justify-center lg:sticky lg:top-4">
               <AdUnit slot={SIDEBAR_AD_SLOT} style={{ minHeight: '600px' }} />
             </aside>
           )}

@@ -48,6 +48,12 @@ function MyApp({ Component, pageProps }) {
           <meta name="twitter:description" content="Easily reverse GIFs in 3 steps. Now with optional watermark! Drag, drop, and click to reverse. Local secure video encoding. Try it now!" />
           <meta name="twitter:image" content="/metaimg.webp" />
         </Head>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-blue-700 focus:shadow-lg focus:outline focus:outline-2 focus:outline-blue-700"
+        >
+          Skip to main content
+        </a>
         <AdSenseWrapper />
         <Component {...pageProps} />
       </ThemeProvider>

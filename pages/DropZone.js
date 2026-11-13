@@ -15,53 +15,102 @@ const ffmpeg = createFFmpeg({
 let watermarkFontCache = null;
 
 const ImagePreviewModal = ({ isOpen, onClose, imageUrl, altText, mediaFile }) => {
+    const closeRef = useRef(null);
+    const [objectUrl, setObjectUrl] = useState('');
+
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const url = mediaFile ? URL.createObjectURL(mediaFile) : imageUrl;
+        setObjectUrl(url);
+        return () => {
+            if (mediaFile) URL.revokeObjectURL(url);
+            setObjectUrl('');
+        };
+    }, [isOpen, mediaFile, imageUrl]);
+
+    // Modal behaviour: focus the close button, keep Tab inside the dialog,
+    // close on Escape, and return focus to whatever opened the preview.
+    // onClose is read through a ref so a new callback each render doesn't re-run this.
+    const dialogRef = useRef(null);
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const opener = document.activeElement;
+        closeRef.current?.focus();
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                onCloseRef.current();
+            } else if (event.key === 'Tab' && dialogRef.current) {
+                const stops = Array.from(dialogRef.current.querySelectorAll('button, video[controls]'));
+                const first = stops[0];
+                const last = stops[stops.length - 1];
+                if (!dialogRef.current.contains(document.activeElement)) {
+                    event.preventDefault();
+                    first?.focus();
+                } else if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last?.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first?.focus();
+                }
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            if (opener && typeof opener.focus === 'function') opener.focus();
+        };
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     const isVideo = mediaFile?.type.startsWith('video/');
-    const objectUrl = mediaFile ? URL.createObjectURL(mediaFile) : imageUrl;
-
-    useEffect(() => {
-        return () => {
-            if (objectUrl && objectUrl.startsWith('blob:')) {
-                URL.revokeObjectURL(objectUrl);
-            }
-        };
-    }, [objectUrl]);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-75" onClick={onClose}>
+        <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Preview: ${altText}`}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-75"
+            onClick={onClose}
+        >
             <div className="relative max-w-4xl w-full h-full flex items-center justify-center">
-                <button 
-                    className="absolute top-4 right-4 text-white hover:text-gray-300 z-10"
+                <button
+                    ref={closeRef}
+                    type="button"
+                    aria-label="Close preview"
+                    className="absolute top-4 right-4 text-white hover:text-gray-300 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                     onClick={onClose}
                 >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
-                {isVideo ? (
-                    <video 
+                {objectUrl && (isVideo ? (
+                    <video
                         src={objectUrl}
                         className="max-h-full max-w-full"
                         controls
-                        autoPlay
                         loop
                         onClick={(e) => e.stopPropagation()}
                     />
                 ) : (
-                    <img 
-                        src={objectUrl} 
+                    <img
+                        src={objectUrl}
                         alt={altText}
                         className="max-h-full max-w-full object-contain"
                         onClick={(e) => e.stopPropagation()}
                     />
-                )}
+                ))}
             </div>
         </div>
     );
 };
 
-const MediaPreview = ({ file, className, onClick }) => {
+const MediaPreview = ({ file, className, onClick, label }) => {
     const [thumbnail, setThumbnail] = useState('');
     const [imageUrl, setImageUrl] = useState('');
     const isVideo = file.type.startsWith('video/');
@@ -95,33 +144,32 @@ const MediaPreview = ({ file, className, onClick }) => {
         };
     }, [file, isVideo]);
 
-    if (isVideo) {
-        return (
-            <div className={`relative ${className}`} onClick={onClick}>
-                <img 
-                    src={thumbnail || ''} 
+    // A button so the preview can be opened from the keyboard too.
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-label={`View ${label} full size`}
+            className={`relative flex-shrink-0 rounded-lg overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 ${className}`}
+        >
+            {(isVideo ? thumbnail : imageUrl) && (
+                <img
+                    src={isVideo ? thumbnail : imageUrl}
                     className="w-full h-full object-cover rounded-lg"
-                    alt="Video thumbnail"
+                    alt=""
                 />
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="bg-black bg-opacity-50 rounded-full p-2">
-                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            )}
+            {isVideo && (
+                <span className="absolute inset-0 flex items-center justify-center">
+                    <span className="bg-black bg-opacity-50 rounded-full p-2">
+                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <img 
-            src={imageUrl} 
-            className={`${className} object-cover rounded-lg`}
-            alt="Media preview"
-            onClick={onClick}
-        />
+                    </span>
+                </span>
+            )}
+        </button>
     );
 };
 
@@ -676,6 +724,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                             <MediaPreview 
                                 file={files}
                                 className="w-20 h-20 md:w-24 md:h-24 cursor-pointer hover:opacity-80 transition-opacity duration-200"
+                                label={files.name}
                                 onClick={() => setPreviewModal({ 
                                     isOpen: true, 
                                     imageUrl: '',
@@ -697,6 +746,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                     <MediaPreview 
                                         file={reversedFile}
                                         className="w-20 h-20 md:w-24 md:h-24 cursor-pointer hover:opacity-80 transition-opacity duration-200"
+                                        label={reversedName}
                                         onClick={() => setPreviewModal({ 
                                             isOpen: true, 
                                             imageUrl: reversed,
@@ -716,12 +766,12 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                                     <a 
                                         href={reversed}
                                         download={reversedName}
-                                        className="inline-flex items-center mt-2 text-blue-600 dark:text-blue-400 hover:underline touch-target-size"
+                                        className="inline-flex items-center mt-2 text-blue-700 dark:text-blue-400 underline touch-target-size"
                                     >
                                         <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                         </svg>
-                                        <span className="text-sm md:text-base">Download ZIP</span>
+                                        <span className="text-sm md:text-base">{extractedFrames.length > 0 ? 'Download ZIP' : 'Download'}</span>
                                     </a>
                                 </div>
                             </div>
@@ -735,28 +785,32 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                             </h3>
                             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 md:gap-3 max-h-48 md:max-h-64 overflow-y-auto">
                                 {extractedFrames.map((frame, index) => (
-                                    <div key={index} className="relative group">
+                                    <button
+                                        key={index}
+                                        type="button"
+                                        className="relative group rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
+                                        onClick={() => setPreviewModal({
+                                            isOpen: true,
+                                            imageUrl: frame.url,
+                                            altText: `Frame ${index + 1}`,
+                                            mediaFile: null
+                                        })}
+                                    >
                                         <img
                                             src={frame.url}
-                                            alt={`Frame ${index + 1}`}
+                                            alt={`View frame ${index + 1} full size`}
                                             className="w-full aspect-square object-cover rounded cursor-pointer hover:opacity-80 transition-opacity duration-200"
-                                            onClick={() => setPreviewModal({
-                                                isOpen: true,
-                                                imageUrl: frame.url,
-                                                altText: `Frame ${index + 1}`,
-                                                mediaFile: null
-                                            })}
                                         />
-                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-200 rounded flex items-center justify-center">
+                                        <span aria-hidden="true" className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-200 rounded flex items-center justify-center">
                                             <span className="text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                                                 {index + 1}
                                             </span>
-                                        </div>
-                                    </div>
+                                        </span>
+                                    </button>
                                 ))}
                             </div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                                Click any frame to view full size
+                                Select any frame to view it full size
                             </p>
                         </div>
                     )}
@@ -808,7 +862,7 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                             </button>
                             <button 
                                 onClick={deleteFiles}
-                                className="w-full md:w-auto px-6 py-4 md:py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 touch-target-size"
+                                className="w-full md:w-auto px-6 py-4 md:py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 touch-target-size"
                             >
                                 Start Over
                             </button>

@@ -49,9 +49,9 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div className="text-center md:text-left">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider mb-4">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider mb-4">
               Quick Links
-            </h3>
+            </h2>
             <div className="space-y-3">
               <Link href="/about" className="block text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
                 About Us
@@ -73,9 +73,9 @@ export default function Footer() {
 
           {/* Related Tools */}
           <div className="text-center md:text-left">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider mb-4">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider mb-4">
               Related Tools
-            </h3>
+            </h2>
             <div className="space-y-3">
               <a
                 href="https://thepasswordgenerator.com"
@@ -122,7 +122,7 @@ export default function Footer() {
             <a
               href="https://abevalle.com"
               onClick={() => gaEvent('footer-link', 'abevalle-click')}
-              className="text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-blue-700 dark:text-blue-400 underline"
             >
               AbeValle
             </a>

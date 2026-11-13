@@ -61,7 +61,7 @@ export default function VideoToJpg() {
         <meta name="description" content="Extract high-quality JPG frames from your videos with our free online converter. No upload needed - processing happens in your browser for complete privacy." />
       </Head>
       <Header />
-      <main className="flex-grow container mx-auto px-4 py-6 md:p-4">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-6 md:p-4">
         <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr] gap-x-8 gap-y-4 md:gap-y-6 items-start">
           {/* Single heading: first in the DOM on every viewport, top of the left column on desktop */}
           <div className="text-center md:text-left md:col-start-1 md:row-start-1">

@@ -88,7 +88,7 @@ export default function Blog() {
         <meta name="twitter:image" content="/metaimg.webp" />
       </Head>
       <Header />
-      <main className="flex-grow container mx-auto px-4 py-8">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto px-4 py-8">
         <Hero title="Our Blog" description="Insights, Updates, and Guides" />
         
         {isLoading && posts.length === 0 ? (

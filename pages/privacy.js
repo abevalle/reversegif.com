@@ -35,7 +35,7 @@ export default function Home() {
         <meta name="twitter:site" content="@yourtwitterhandle" />
       </Head>
       <Header />
-      <main className="flex-grow container mx-auto p-4">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-grow container mx-auto p-4">
         <div className="flex justify-center">
           <div className="w-full md:w-2/3 lg:w-1/2 bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md text-gray-900 dark:text-gray-100">
             <h1 className="text-2xl font-bold mb-4">Privacy Policy</h1>
@@ -62,7 +62,7 @@ export default function Home() {
             <p className="mb-4">We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated effective date. We encourage you to review this policy periodically to stay informed about our privacy practices.</p>
 
             <h2 className="text-xl font-semibold mb-2">7. Contact Us</h2>
-            <p className="mb-4">If you have any questions about this Privacy Policy, please contact us at <a href="mailto:hello@reversegif.com" className="text-blue-500 dark:text-blue-400">hello@reversegif.com</a>.</p>
+            <p className="mb-4">If you have any questions about this Privacy Policy, please contact us at <a href="mailto:hello@reversegif.com" className="text-blue-700 dark:text-blue-400 underline">hello@reversegif.com</a>.</p>
 
             <p className="mb-4">By using ReverseGif.com, you acknowledge that you have read and understand this Privacy Policy. Thank you for choosing to use our services.</p>
           </div>
