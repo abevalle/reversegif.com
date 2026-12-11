@@ -1,0 +1,238 @@
+/*
+ * ReverseGIF style refresh ("new" look) for the A/B test. See lib/design.js.
+ *
+ * Everything here is scoped to html[data-design="new"]. With no attribute, or
+ * data-design="old", none of it applies and the site looks exactly as before.
+ * The page markup keeps its Tailwind classes; this layer maps the colors,
+ * gradients and shadows those classes produce onto one set of tokens that
+ * swap for dark mode, so the layout is untouched.
+ */
+
+/* ---------- Show / hide pieces that only exist in one look ---------- */
+html:not([data-design="new"]) .rg-new-only { display: none !important; }
+html[data-design="new"] .rg-old-only { display: none !important; }
+
+.rg-chose-old-only { display: none; }
+html[data-design="old"][data-design-choice="old"] .rg-chose-old-only { display: inline; }
+
+.rg-switch-row { display: none; }
+html[data-design="new"] .rg-switch-row,
+html[data-design="old"][data-design-choice="old"] .rg-switch-row { display: block; }
+
+.rg-design-notice { display: none; }
+html[data-design="new"][data-design-notice="show"] .rg-design-notice { display: block; }
+
+/* ---------- Tokens ---------- */
+html[data-design="new"] {
+  --rg-bg: #FAFAF9;
+  --rg-surface: #FFFFFF;
+  --rg-subtle: #F5F5F4;
+  --rg-subtle-hover: #E7E5E4;
+  --rg-ink: #1C1917;
+  --rg-text: #292524;
+  --rg-muted: #57534E;
+  --rg-faint: #78716C;
+  --rg-border: #E7E5E4;
+  --rg-border-strong: #D6D3D1;
+  --rg-accent: #4F46E5;
+  --rg-accent-hover: #4338CA;
+  --rg-accent-text: #4F46E5;
+  --rg-accent-soft: #EEF2FF;
+  --rg-accent-line: #C7D2FE;
+  color-scheme: light;
+}
+html.dark[data-design="new"] {
+  --rg-bg: #0C0A09;
+  --rg-surface: #1C1917;
+  --rg-subtle: #292524;
+  --rg-subtle-hover: #44403C;
+  --rg-ink: #FAFAF9;
+  --rg-text: #E7E5E4;
+  --rg-muted: #A8A29E;
+  --rg-faint: #8F8A85;
+  --rg-border: #292524;
+  --rg-border-strong: #44403C;
+  --rg-accent: #6366F1;
+  --rg-accent-hover: #818CF8;
+  --rg-accent-text: #A5B4FC;
+  --rg-accent-soft: rgba(99, 102, 241, 0.14);
+  --rg-accent-line: rgba(129, 140, 248, 0.45);
+  color-scheme: dark;
+}
+
+/* ---------- Type ---------- */
+html[data-design="new"] body {
+  font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--rg-bg);
+  color: var(--rg-text);
+}
+html[data-design="new"] h1 { letter-spacing: -0.025em; }
+html[data-design="new"] h2,
+html[data-design="new"] h3 { letter-spacing: -0.01em; }
+
+/* ---------- Page background: flat instead of the slate gradient ---------- */
+html[data-design="new"] .bg-gradient-to-b.from-slate-100,
+html[data-design="new"] .bg-slate-100 {
+  background: var(--rg-bg);
+}
+
+/* ---------- Gradient text -> solid ink ---------- */
+html[data-design="new"] .bg-clip-text.from-blue-600 {
+  background: none;
+  color: var(--rg-ink);
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ---------- Gradient buttons -> one solid accent ---------- */
+html[data-design="new"] .bg-gradient-to-r.from-blue-600:not(.bg-clip-text) {
+  background: var(--rg-accent);
+  color: #fff;
+  box-shadow: none;
+}
+html[data-design="new"] .bg-gradient-to-r.from-blue-600:not(.bg-clip-text):hover {
+  background: var(--rg-accent-hover);
+  box-shadow: none;
+}
+html[data-design="new"] .bg-blue-600,
+html[data-design="new"] .bg-blue-500 { background-color: var(--rg-accent); }
+html[data-design="new"] .hover\:bg-blue-700:hover { background-color: var(--rg-accent-hover); }
+html[data-design="new"] .border-blue-600,
+html[data-design="new"] .border-blue-500 { border-color: var(--rg-accent); }
+
+/* Other buttons: flat */
+html[data-design="new"] button.shadow-md,
+html[data-design="new"] a.shadow-md,
+html[data-design="new"] button.hover\:shadow-lg:hover,
+html[data-design="new"] a.hover\:shadow-lg:hover { box-shadow: none; }
+
+/* ---------- Surfaces and cards ---------- */
+html[data-design="new"] .bg-white:not(.dot) { background-color: var(--rg-surface); }
+html[data-design="new"] .bg-gray-50 { background-color: var(--rg-subtle); }
+html[data-design="new"] .bg-gray-100 { background-color: var(--rg-subtle); }
+html[data-design="new"] .bg-gray-200 { background-color: var(--rg-subtle-hover); }
+html[data-design="new"] .hover\:bg-gray-100:hover,
+html[data-design="new"] .hover\:bg-gray-50:hover { background-color: var(--rg-subtle-hover); }
+
+/* One card style: hairline border, barely-there shadow */
+html[data-design="new"] .bg-white.shadow-lg,
+html[data-design="new"] .bg-white.shadow-md {
+  border: 1px solid var(--rg-border);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+/* The dropzone card is full-bleed on phones; keep its side edges clean there */
+@media (max-width: 767px) {
+  html[data-design="new"] .bg-white.shadow-lg.rounded-none {
+    border-left: 0;
+    border-right: 0;
+  }
+}
+
+/* Header and footer: hairline instead of shadow */
+html[data-design="new"] header.bg-white {
+  box-shadow: none;
+  border-bottom: 1px solid var(--rg-border);
+}
+
+/* ---------- Text colors ---------- */
+html[data-design="new"] .text-gray-900,
+html[data-design="new"] .text-gray-800 { color: var(--rg-ink); }
+html[data-design="new"] .text-gray-700 { color: var(--rg-text); }
+html[data-design="new"] .text-gray-600 { color: var(--rg-muted); }
+html[data-design="new"] .text-gray-500,
+html[data-design="new"] .text-gray-400 { color: var(--rg-faint); }
+html.dark[data-design="new"] .dark\:text-white:not(button):not(.text-white) { color: var(--rg-ink); }
+
+html[data-design="new"] .text-blue-600,
+html[data-design="new"] .text-blue-500 { color: var(--rg-accent-text); }
+html[data-design="new"] .hover\:text-blue-600:hover { color: var(--rg-accent-text); }
+html[data-design="new"] .prose a { color: var(--rg-accent-text); }
+
+/* ---------- Borders ---------- */
+html[data-design="new"] .border-gray-200 { border-color: var(--rg-border); }
+html[data-design="new"] .border-gray-300:not(.border-dashed) { border-color: var(--rg-border-strong); }
+
+/* ---------- Dropzone ---------- */
+html[data-design="new"] .border-dashed {
+  border-color: var(--rg-accent-line);
+  background-color: var(--rg-accent-soft);
+}
+html[data-design="new"] .border-dashed:hover { border-color: var(--rg-accent); }
+html[data-design="new"] .border-dashed > div > svg:first-child { color: var(--rg-accent-text); }
+
+.rg-privacy-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--rg-muted);
+}
+
+/* ---------- Check marks and tool icons ---------- */
+html[data-design="new"] .bg-green-100 { background-color: var(--rg-accent-soft); }
+html[data-design="new"] .bg-green-100 .text-green-600 { color: var(--rg-accent-text); }
+
+.rg-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--rg-accent-soft);
+  color: var(--rg-accent-text);
+}
+
+/* ---------- Header byline ---------- */
+.rg-byline {
+  margin-left: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--rg-faint);
+}
+
+/* ---------- Notice bar and switch links ---------- */
+html[data-design="new"] .rg-design-notice {
+  background: var(--rg-accent-soft);
+  color: var(--rg-text);
+  border-top: 1px solid var(--rg-border);
+}
+.rg-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--rg-accent-text, #2563EB);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.rg-notice-close {
+  display: inline-flex;
+  background: none;
+  border: 0;
+  padding: 4px;
+  border-radius: 6px;
+  color: var(--rg-faint);
+  cursor: pointer;
+}
+.rg-notice-close:hover { background: var(--rg-subtle-hover); }
+
+/* ---------- Footer coffee link ---------- */
+.rg-coffee-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--rg-border-strong);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rg-text);
+  transition: border-color 0.15s;
+}
+.rg-coffee-link:hover { border-color: var(--rg-accent); }

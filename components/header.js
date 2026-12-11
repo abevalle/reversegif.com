@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
+import DesignNotice from './DesignNotice';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -25,6 +26,7 @@ export default function Header() {
               <span className="text-xl font-bold text-gray-900 dark:text-white">
                 ReverseGIF
               </span>
+              <span className="rg-new-only rg-byline">by NullWeb</span>
             </span>
           </Link>
 
@@ -56,6 +58,7 @@ export default function Header() {
           </div>
         </div>
       </nav>
+      <DesignNotice />
     </header>
   );
 }

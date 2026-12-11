@@ -2,6 +2,7 @@ import React from 'react';
 import DropZone from './DropZone.js';
 import Header from '../components/header.js';
 import Footer from '../components/footer.js';
+import ToolIcon from '../components/ToolIcon';
 import Head from 'next/head';
 import ExampleGifs from './exmaplegifs.js';
 
@@ -109,7 +110,7 @@ export default function Home() {
               <div className="space-y-2 md:space-y-3">
                 <a href="https://thepasswordgenerator.com" 
                    className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                  <span className="text-2xl md:text-xl mr-3">🔐</span>
+                  <ToolIcon emoji="🔐" />
                   <div>
                     <h4 className="font-medium text-base md:text-lg">Password Generator</h4>
                     <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Create strong, secure passwords instantly</p>
@@ -117,7 +118,7 @@ export default function Home() {
                 </a>
                 <a href="https://zipmyfile.com" 
                    className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                  <span className="text-2xl md:text-xl mr-3">📦</span>
+                  <ToolIcon emoji="📦" />
                   <div>
                     <h4 className="font-medium text-base md:text-lg">ZIP File Compression</h4>
                     <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Compress and share files easily</p>

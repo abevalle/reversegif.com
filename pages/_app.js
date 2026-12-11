@@ -1,5 +1,7 @@
 import { ThemeProvider } from 'next-themes';
 import '../styles/globals.css'
+import '@fontsource-variable/inter';
+import '../styles/design-new.css';
 import Head from 'next/head';
 import { Analytics } from "@vercel/analytics/react";
 import { ApolloProvider } from '@apollo/client';
