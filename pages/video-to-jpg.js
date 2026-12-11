@@ -3,6 +3,7 @@ import DropZone from './DropZone.js';
 import * as gtm from '../lib/gtm';
 import Header from '../components/header.js';
 import Footer from '../components/footer.js';
+import ToolIcon from '../components/ToolIcon';
 import Head from 'next/head';
 import ExampleGifs from './exmaplegifs.js';
 
@@ -125,7 +126,7 @@ export default function VideoToJpg() {
                 <div className="space-y-2 md:space-y-3">
                 <a href="/" 
                    className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                  <span className="text-2xl md:text-xl mr-3">🔄</span>
+                  <ToolIcon emoji="🔄" />
                   <div>
                     <h4 className="font-medium text-base md:text-lg">Reverse GIFs</h4>
                     <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Create reverse playback of any GIF</p>
@@ -133,7 +134,7 @@ export default function VideoToJpg() {
                 </a>
                 <a href="/video-2-gif" 
                    className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                  <span className="text-2xl md:text-xl mr-3">🎬</span>
+                  <ToolIcon emoji="🎬" />
                   <div>
                     <h4 className="font-medium text-base md:text-lg">Video to GIF</h4>
                     <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Convert videos to GIF animations</p>
@@ -141,7 +142,7 @@ export default function VideoToJpg() {
                 </a>
                 <a href="/gif-to-mp4" 
                    className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                  <span className="text-2xl md:text-xl mr-3">🎥</span>
+                  <ToolIcon emoji="🎥" />
                   <div>
                     <h4 className="font-medium text-base md:text-lg">GIF to MP4</h4>
                     <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Convert GIFs to MP4 videos</p>
@@ -149,7 +150,7 @@ export default function VideoToJpg() {
                 </a>
                 <a href="/video-to-png" 
                    className="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors touch-target-size">
-                  <span className="text-2xl md:text-xl mr-3">🖼️</span>
+                  <ToolIcon emoji="🖼️" />
                   <div>
                     <h4 className="font-medium text-base md:text-lg">Video to PNG</h4>
                     <p className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">Extract all PNG frames</p>

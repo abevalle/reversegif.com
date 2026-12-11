@@ -577,6 +577,12 @@ const DropZone = ({ defaultConvertToGif = false, forceConvertToGif = false, vide
                         <button className="w-full md:w-auto px-6 py-4 md:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 touch-target-size">
                             Select a File
                         </button>
+                        <p className="rg-new-only rg-privacy-line">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                            Files stay on your device, never uploaded.
+                        </p>
                         {tooManyFiles && (
                             <p className="mt-4 text-red-500 dark:text-red-400 text-sm md:text-base">
                                 Please upload one file at a time

@@ -1,11 +1,14 @@
 // pages/_document.js
 import Document, { Html, Head, Main, NextScript } from 'next/document';
+import { DESIGN_BOOT_SCRIPT, DESIGN_GA_SNIPPET } from '../lib/design';
 
 class MyDocument extends Document {
   render() {
     return (
       <Html suppressHydrationWarning>
         <Head>
+          {/* Style refresh A/B test: picks the look before first paint (see lib/design.js) */}
+          <script dangerouslySetInnerHTML={{ __html: DESIGN_BOOT_SCRIPT }} />
           {/* Google Tag Manager */}
           <script
             dangerouslySetInnerHTML={{
@@ -25,6 +28,7 @@ class MyDocument extends Document {
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
+                ${DESIGN_GA_SNIPPET}
                 gtag('config', 'G-MHJ39LXW6P');
               `
             }}
@@ -37,9 +41,6 @@ class MyDocument extends Document {
             crossOrigin="anonymous"
           />
           {/* End Google AdSense */}
-          <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-          <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap" rel="stylesheet" />
-          <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&family=Roboto&display=swap" rel="stylesheet" />
         </Head>
         <body>
           {/* Google Tag Manager (noscript) */}
