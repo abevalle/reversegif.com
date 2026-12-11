@@ -130,7 +130,6 @@ export default function Footer() {
               </a>
             </div>
           </div>
-        </div>
 
           {/* More NullWeb tools (new look) */}
           <div className="rg-new-only text-center md:text-left">
@@ -196,6 +195,7 @@ export default function Footer() {
               </a>
             </div>
           </div>
+        </div>
         <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700 text-center">
           <p className="text-sm text-gray-600 dark:text-gray-400">
             © {new Date().getFullYear()} ReverseGIF.com by{' '}
