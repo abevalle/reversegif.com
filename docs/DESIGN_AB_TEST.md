@@ -43,9 +43,9 @@ One-time setup in GA4 (Admin > Custom definitions):
 2. **Did the new look hurt usage?** Compare `returning_new` vs `returning_old`
    on GIFs processed per user (the existing `media-processing` "... Completed"
    events) and on engaged sessions.
-3. **Ad revenue**: AdSense doesn't see GA4 user properties directly; compare
-   page RPM by `design_group` with GA4's AdSense integration (Publisher ad
-   revenue by user property), or compare totals before and after.
+3. **Ad revenue**: AdSense itself can't split by look. If AdSense is linked
+   in GA4, break down publisher ad revenue by `design_group`; otherwise
+   compare RPM before and after launch.
 
 ## Ending the test
 
