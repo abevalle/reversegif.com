@@ -12,6 +12,17 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-800 text-gray-900 dark:text-gray-100">
       <Head>
+        {/* Homepage search title and description. These override the site-wide
+            defaults in _app.js: next/head keeps the last <title> and the last
+            meta tag with each name. og: tags are matched by key instead, since
+            next/head does not dedupe by property. */}
+        <title>Reverse GIF Online Free | GIF Reverser, No Upload</title>
+        <meta name="title" content="Reverse GIF Online Free | GIF Reverser, No Upload" />
+        <meta name="description" content="Reverse a GIF online for free. This GIF reverser plays any GIF backwards in seconds, right in your browser, with no upload, no sign-up and no size limit." />
+        <meta key="og-title" property="og:title" content="Reverse GIF Online Free | GIF Reverser, No Upload" />
+        <meta key="og-description" property="og:description" content="Reverse a GIF online for free. Play any GIF backwards in seconds, right in your browser, with no upload." />
+        <meta name="twitter:title" content="Reverse GIF Online Free | GIF Reverser, No Upload" />
+        <meta name="twitter:description" content="Reverse a GIF online for free. Play any GIF backwards in seconds, right in your browser, with no upload." />
         {/* Add SoftwareApplication Schema */}
         <script
           type="application/ld+json"
