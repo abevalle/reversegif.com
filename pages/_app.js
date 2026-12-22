@@ -39,8 +39,8 @@ function MyApp({ Component, pageProps }) {
           <meta name="language" content="English" />
           <link rel="icon" href="/favicon.ico" />
           {/* Open Graph Meta Tags */}
-          <meta property="og:title" content="Reversegif.com | Reverse a Gif for FREE!" />
-          <meta property="og:description" content="Easily reverse GIFs in 3 steps. Now with optional watermark! Drag, drop, and click to reverse. Local secure video encoding. Try it now!" />
+          <meta key="og-title" property="og:title" content="Reversegif.com | Reverse a Gif for FREE!" />
+          <meta key="og-description" property="og:description" content="Easily reverse GIFs in 3 steps. Now with optional watermark! Drag, drop, and click to reverse. Local secure video encoding. Try it now!" />
           <meta property="og:image" content="/metaimg.webp" />
           <meta property="og:url" content="https://reversegif.com" />
           <meta property="og:type" content="website" />
