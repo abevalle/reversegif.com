@@ -17,8 +17,9 @@ const StrapiPostCard = ({ post }) => {
     return null;
   }
   
-  // Format date
+  // Format date (in UTC, so the server and every browser print the same day)
   const formattedDate = publishedAt ? new Date(publishedAt).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'long',
     day: 'numeric'

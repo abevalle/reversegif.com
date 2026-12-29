@@ -41,9 +41,9 @@ function MyApp({ Component, pageProps }) {
           {/* Open Graph Meta Tags */}
           <meta key="og-title" property="og:title" content="Reversegif.com | Reverse a Gif for FREE!" />
           <meta key="og-description" property="og:description" content="Easily reverse GIFs in 3 steps. Now with optional watermark! Drag, drop, and click to reverse. Local secure video encoding. Try it now!" />
-          <meta property="og:image" content="/metaimg.webp" />
-          <meta property="og:url" content="https://reversegif.com" />
-          <meta property="og:type" content="website" />
+          <meta key="og-image" property="og:image" content="/metaimg.webp" />
+          <meta key="og-url" property="og:url" content="https://reversegif.com" />
+          <meta key="og-type" property="og:type" content="website" />
           {/* Twitter Card Meta Tags */}
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content="Reversegif.com | Reverse a Gif for FREE!" />

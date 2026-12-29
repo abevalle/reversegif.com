@@ -1,141 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import ReactMarkdown from 'react-markdown';
 import Header from '../../components/header';
 import Footer from '../../components/footer';
-import { cleanSlug, fetchBlogPosts, fetchBlogPostBySlug, checkPostExists } from '../../lib/strapi-api';
+import { cleanSlug, fetchBlogPosts, fetchBlogPostBySlug } from '../../lib/strapi-api';
 import StrapiPostCard from '../../components/StrapiPostCard';
 
-export default function BlogPost() {
-  const router = useRouter();
-  const { slug } = router.query; // This will be the slug
-  
-  const [post, setPost] = useState(null);
-  const [relatedPosts, setRelatedPosts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [apiResponse, setApiResponse] = useState(null);
-
-  // Fetch post data when slug is available
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!slug) return;
-      
-      try {
-        setIsLoading(true);
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Fetching post with slug:', slug);
-        }
-        
-        // Fetch the post
-        const postData = await fetchBlogPostBySlug(slug);
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Post API Response:', postData);
-        }
-        setApiResponse(postData);
-        
-        if (!postData) {
-          if (process.env.NODE_ENV === 'development') {
-            console.error('Post not found for slug:', slug);
-          }
-          setError('Post not found');
-          setIsLoading(false);
-          return;
-        }
-        
-        setPost(postData);
-        
-        // Fetch related posts
-        const relatedResult = await fetchBlogPosts(1, 3);
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Related posts API response:', relatedResult);
-        }
-        
-        // Filter out the current post from related posts
-        if (relatedResult && relatedResult.data && Array.isArray(relatedResult.data)) {
-          const filteredRelated = relatedResult.data.filter(p => {
-            // Using slug for comparison
-            return p.attributes?.slug !== slug;
-          });
-          setRelatedPosts(filteredRelated.slice(0, 3));
-        }
-      } catch (err) {
-        if (process.env.NODE_ENV === 'development') {
-          console.error('Error fetching post data:', err);
-        }
-        setError(`Failed to load the blog post: ${err.message}`);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [slug]);
-
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
-        <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
-          <p className="text-xl">Loading post...</p>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  // Show error state
-  if (error) {
-    return (
-      <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
-        <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl font-bold mb-4">Error</h1>
-          <p className="text-xl text-red-500">{error}</p>
-          {apiResponse && (
-            <div className="mt-4 p-4 bg-gray-100 dark:bg-gray-800 rounded overflow-auto max-h-64 text-left">
-              <p className="font-bold mb-2">API Response (for debugging):</p>
-              <pre className="text-xs">{JSON.stringify(apiResponse, null, 2)}</pre>
-            </div>
-          )}
-          <div className="mt-8">
-            <Link 
-              href="/blog"
-              className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            >
-              Back to Blog
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  // If post not found
-  if (!post) {
-    return (
-      <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900">
-        <Header />
-        <main className="flex-grow container mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl font-bold mb-4">Post Not Found</h1>
-          <p className="mb-8">The blog post you're looking for doesn't exist or has been removed.</p>
-          <Link 
-            href="/blog"
-            className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          >
-            Back to Blog
-          </Link>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
+// The post comes from getStaticProps, so its title and text are in the HTML
+// itself and don't wait for scripts to run in the browser.
+export default function BlogPost({ post, relatedPosts = [] }) {
   // Extract post data - handle both possible structures
   const attributes = post.attributes || post;
   const { Title, Body, Metadescription, Keywords, publishedAt, SocialMediaMetaImage, slug: postSlug } = attributes;
@@ -151,12 +26,6 @@ export default function BlogPost() {
             <p className="font-bold mb-2">Post Data Structure:</p>
             <pre className="text-xs">{JSON.stringify(post, null, 2)}</pre>
           </div>
-          {apiResponse && (
-            <div className="mt-4 p-4 bg-gray-100 dark:bg-gray-800 rounded overflow-auto max-h-64 text-left">
-              <p className="font-bold mb-2">API Response (for debugging):</p>
-              <pre className="text-xs">{JSON.stringify(apiResponse, null, 2)}</pre>
-            </div>
-          )}
           <div className="mt-8">
             <Link 
               href="/blog"
@@ -171,8 +40,9 @@ export default function BlogPost() {
     );
   }
 
-  // Format date
+  // Format date (in UTC, so the server and every browser print the same day)
   const formattedDate = publishedAt ? new Date(publishedAt).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'long',
     day: 'numeric'
@@ -516,14 +386,16 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900 text-gray-900 dark:text-gray-100">
       <Head>
-        <title>{Title} | reversegif.com</title>
+        <title>{`${Title} | reversegif.com`}</title>
+        <meta name="title" content={`${Title} | reversegif.com`} />
         <meta name="description" content={Metadescription || Title} />
         {Keywords && <meta name="keywords" content={Keywords} />}
-        {/* Open Graph Meta Tags */}
-        <meta property="og:title" content={`${Title} | reversegif.com`} />
-        <meta property="og:description" content={Metadescription || Title} />
-        <meta property="og:image" content={coverImageUrl} />
-        <meta property="og:type" content="article" />
+        {/* Open Graph Meta Tags (keys replace the site-wide ones in _app.js) */}
+        <meta key="og-title" property="og:title" content={`${Title} | reversegif.com`} />
+        <meta key="og-description" property="og:description" content={Metadescription || Title} />
+        <meta key="og-image" property="og:image" content={coverImageUrl} />
+        <meta key="og-type" property="og:type" content="article" />
+        {postSlug && <meta key="og-url" property="og:url" content={`https://reversegif.com/blog/${postSlug}`} />}
         {/* Twitter Card Meta Tags */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={Title} />
