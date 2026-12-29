@@ -6,7 +6,7 @@ import { useRouter } from 'next/router';
 import ReactMarkdown from 'react-markdown';
 import Header from '../../components/header';
 import Footer from '../../components/footer';
-import { fetchBlogPosts, fetchBlogPostBySlug, checkPostExists } from '../../lib/strapi-api';
+import { cleanSlug, fetchBlogPosts, fetchBlogPostBySlug, checkPostExists } from '../../lib/strapi-api';
 import StrapiPostCard from '../../components/StrapiPostCard';
 
 export default function BlogPost() {
@@ -649,6 +649,15 @@ export async function getStaticProps({ params }) {
     if (!post) {
       return {
         notFound: true
+      };
+    }
+    
+    // Old addresses with a stray space (/blog/%20some-post) go to the clean one
+    const slug = cleanSlug(params.slug);
+    if (slug !== params.slug) {
+      return {
+        redirect: { destination: `/blog/${encodeURIComponent(slug)}`, permanent: true },
+        revalidate: 3600
       };
     }
     
